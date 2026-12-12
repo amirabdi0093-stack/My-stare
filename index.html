@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>یه نظرسنجی مهم</title>
+<meta name="claude:search" content="یک نظرسنجی تعاملی عاشقانه و بامزه به فارسی برای آشتی کردن با پارتنر. سؤال‌های کوتاه، دکمه‌ی «نه» که فرار می‌کند، محاسبه‌ی نتایج و در پایان یک نامه‌ی دلنشین. پس‌زمینه پر از قلب‌های شناور با رنگ‌های سرخابی و شرابی.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;500;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#2a0b1f;--bg2:#5a1236;--rose:#ff6f91;--blush:#ffc2d1;--cream:#fff1f4;--mute:#e7a9bb;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#2a0b1f}}
+:root[data-theme="dark"]{--bg:#2a0b1f}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(110% 80% at 50% 0%,var(--bg2),var(--bg) 70%) fixed;color:var(--cream);font-family:"Vazirmatn",Tahoma,sans-serif;display:flex;justify-content:center;align-items:center;min-height:100vh}
+#bg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{position:relative;width:100%;max-width:440px;padding:22px 18px}
+.prog{display:flex;justify-content:center;gap:10px;margin-bottom:16px;font-size:1.4rem}
+.prog span{color:rgba(255,255,255,.2);transition:color .4s,transform .4s}
+.prog span.on{color:var(--rose);transform:scale(1.25);text-shadow:0 0 14px var(--rose)}
+.card{background:rgba(60,12,40,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,150,180,.35);border-radius:28px;padding:30px 22px;text-align:center;min-height:330px;display:flex;flex-direction:column;justify-content:center;gap:14px;position:relative;overflow:hidden}
+.card>*{animation:rise .5s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+h2{margin:0;font-weight:900;font-size:1.7rem;line-height:1.7}
+p{margin:0;color:var(--blush);font-weight:300;line-height:2}
+.opts{display:flex;flex-direction:column;gap:10px;position:relative;min-height:60px}
+button{font:inherit;color:var(--cream);background:rgba(255,255,255,.08);border:1px solid rgba(255,150,180,.45);border-radius:16px;padding:13px 14px;cursor:pointer;font-weight:500;transition:background .2s,transform .2s}
+button:hover{background:rgba(255,111,145,.28)}
+button:focus-visible{outline:2px solid var(--cream)}
+button.go{background:var(--rose);color:#3a0b22;border:0;font-weight:900;font-size:1.05rem}
+.big{font-size:3.6rem;font-weight:900;color:var(--rose);text-shadow:0 0 30px var(--rose);line-height:1.3}
+.ln{opacity:0;transform:translateY(8px);transition:opacity 1s,transform 1s;line-height:2.1;font-size:1.05rem}
+.ln.on{opacity:1;transform:none}
+textarea{width:100%;font:inherit;color:var(--cream);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:10px 12px;line-height:1.9}
+input{width:100%;font:inherit;color:var(--cream);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:10px 12px}
+.gear{position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);padding:6px 12px;font-size:.8rem;opacity:.6}
+.panel{position:fixed;inset:auto 0 0 0;max-height:85vh;overflow:auto;background:rgba(36,8,26,.97);border-top:1px solid rgba(255,150,180,.4);border-radius:22px 22px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom,0px) + 20px);display:none;flex-direction:column;gap:8px;z-index:5}
+.panel.on{display:flex}
+.panel label{font-size:.85rem;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){.card>*{animation:none}.ln{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<main><div class="prog" id="prog"></div><section class="card" id="card"></section></main>
+<button class="gear" id="gear" type="button">ویرایش</button>
+<form class="panel" id="panel" onsubmit="return false">
+  <label for="to">اسم پارتنرت</label><input id="to">
+  <label for="from">اسم خودت (امضای نامه)</label><input id="from">
+  <label for="letter">متن نامه (هر خط یک پاراگراف؛ {name} و {from} جایگزین می‌شن)</label><textarea id="letter" rows="8"></textarea>
+  <button class="go" id="save" type="button">ذخیره و شروع دوباره</button>
+</form>
+<script>
+const DEF={to:"ستاره",from:"من",letter:[
+"{name} جان،",
+"دلم نمی‌خواد این قهر حتی یه روز دیگه طول بکشه.",
+"اگه جایی ناراحتت کردم، از ته دل متأسفم. می‌خوام درست بشنومت و درست جبران کنم.",
+"این چند وقت فهمیدم بدون تو همه‌چی یه جورایی کم داره.",
+"یه فرصت دیگه بهم می‌دی؟",
+"{from}"]};
+let S=Object.assign({},DEF);try{const r=localStorage.getItem("ashti");if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const Q=[
+{q:"از ۱ تا ۱۰، چقدر دلت برای من تنگ شده؟",o:["۱۰","۱۰۰ (اشتباه نیست)","نمی‌گم، ولی خودت می‌دونی 😏"]},
+{q:"این چند وقت که قهر بودیم، بیشتر چه حسی داشتی؟",o:["دلتنگی 🥺","دلخوری","هر دو، همزمان"]},
+{q:"اگه یه بغل می‌تونست همین الان برسه، چقدر طولش می‌دادی؟",o:["ده ثانیه","یه دقیقه","تا وقتی هر دومون خسته شیم"]},
+{q:"برای آشتی، کدوم رو ترجیح می‌دی؟",o:["یه تماس طولانی","یه قرار حضوری","یه شام بیرون، حساب با من"]},
+{q:"حاضری یه فرصت دیگه بهم بدی؟",o:["آره 🥹","نه"],dodge:1}];
+const $=i=>document.getElementById(i),fa=n=>n.toLocaleString("fa-IR"),card=$("card");
+let ans=[],step=-1;
+const fill=t=>t.replace("{name}",S.to).replace("{from}",S.from);
+function prog(){$("prog").innerHTML=Q.map((_,i)=>`<span class="${i<ans.length?"on":""}">♥</span>`).join("")}
+function render(){
+  prog();card.innerHTML="";
+  const add=(tag,txt,cls)=>{const e=document.createElement(tag);e.textContent=txt;if(cls)e.className=cls;card.appendChild(e);return e};
+  if(step<0){add("div","♥","big");add("h2","یه نظرسنجی مهم، فقط برای "+S.to);add("p","پنج تا سؤال کوتاه. جواب غلط نداره... تقریباً.");
+    add("button","شروع","go").onclick=e=>{burst(e.clientX,e.clientY,26);step=0;render()};return}
+  if(step<Q.length){const q=Q[step];add("h2",q.q);const box=document.createElement("div");box.className="opts";card.appendChild(box);
+    q.o.forEach((t,k)=>{const b=document.createElement("button");b.textContent=t;box.appendChild(b);
+      if(q.dodge&&k===1){let n=0;const run=e=>{e.preventDefault();n++;b.style.transform=`translate(${(Math.random()-.5)*150}px,${(Math.random()-.5)*130}px) scale(${Math.max(.45,1-n*.12)})`;
+        if(n===1)b.textContent="نه؟ مطمئنی؟";if(n===3)b.textContent="مطمئنی مطمئنی؟";if(n>=5){b.textContent="باشه، دکمه خراب شد 😅";b.disabled=true;b.style.opacity=.4}};
+        b.onpointerdown=run;b.onclick=run;return}
+      b.onclick=e=>{burst(e.clientX,e.clientY,22);ans.push(t);step++;setTimeout(render,350)}});return}
+  if(step===Q.length){add("p","در حال محاسبه‌ی نتایج...");const pc=add("div","۰٪","big");const tx=add("p","میزان دلتنگی");let v=0;
+    const id=setInterval(()=>{v+=4;pc.textContent=fa(Math.min(v,100))+"٪";if(v>=100){clearInterval(id);tx.textContent="نتیجه: تأییدشده ✔ و خیلی هم زیاد";burst(innerWidth/2,innerHeight/2,70);setTimeout(()=>{step++;render()},1700)}},70);return}
+  const lines=S.letter.split?S.letter.split("\n"):S.letter;
+  lines.filter(x=>x.trim()).forEach((l,i)=>{const e=add("div",fill(l.trim()),"ln");setTimeout(()=>e.classList.add("on"),500+i*1400)});
+  const wait=500+lines.length*1400;
+  setTimeout(()=>{burst(innerWidth/2,innerHeight*.6,90);
+    const r=add("textarea","");r.readOnly=true;r.rows=5;
+    r.value=`نتیجه‌ی نظرسنجی من:\nدلتنگی: ${ans[0]}\nحس این چند وقت: ${ans[1]}\nبغل: ${ans[2]}\nآشتی با: ${ans[3]}\nفرصت دوباره: آره ♥`;
+    add("p","جواب‌هات آماده‌ست. بفرستش برام:");
+    const sh=add("button","ارسال جواب‌ها","go");sh.onclick=async()=>{burst(innerWidth/2,innerHeight*.8,40);try{await navigator.share({text:r.value})}catch(e){if(e&&e.name==="AbortError")return;r.select();try{navigator.clipboard.writeText(r.value)}catch(_){}sh.textContent="کپی شد، حالا توی پیام‌رسان بفرستش ♥"}};
+    const c=add("button","کپی جواب‌ها","go");c.onclick=()=>{r.select();try{navigator.clipboard.writeText(r.value)}catch(e){try{document.execCommand("copy")}catch(_){}}c.textContent="کپی شد ♥";burst(innerWidth/2,innerHeight*.8,40)};
+  },wait);
+}
+/* hearts */
+const cv=$("bg"),cx=cv.getContext("2d"),H=[],reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+function size(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio}addEventListener("resize",size);size();
+const cols=["#ff6f91","#ffc2d1","#ff9bb3","#e23a6a"];
+function heart(x,y,fast){H.push({x,y,s:10+Math.random()*26,vy:fast?-(2+Math.random()*4):-(.3+Math.random()*.8),vx:fast?(Math.random()-.5)*5:0,ph:Math.random()*6,a:fast?1:.15+Math.random()*.35,c:cols[Math.floor(Math.random()*4)],f:fast})}
+function burst(x,y,n){if(reduce)n=Math.min(n,8);for(let i=0;i<n;i++)heart(x,y,1)}
+for(let i=0;i<(reduce?8:34);i++)heart(Math.random()*innerWidth,Math.random()*innerHeight,0);
+function loop(){cx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);cx.clearRect(0,0,innerWidth,innerHeight);cx.textAlign="center";
+  for(let i=H.length-1;i>=0;i--){const h=H[i];h.ph+=.02;h.y+=h.vy;h.x+=h.f?h.vx:Math.sin(h.ph)*.4;
+    if(h.f){h.vx*=.97;h.vy*=.985;h.a-=.012;if(h.a<=0){H.splice(i,1);continue}}
+    else if(h.y<-40){h.y=innerHeight+40;h.x=Math.random()*innerWidth}
+    cx.globalAlpha=Math.max(h.a,0);cx.fillStyle=h.c;cx.font=h.s+"px sans-serif";cx.fillText("♥",h.x,h.y)}
+  requestAnimationFrame(loop)}
+loop();
+/* edit */
+$("gear").onclick=()=>{$("panel").classList.toggle("on");$("to").value=S.to;$("from").value=S.from;$("letter").value=(Array.isArray(S.letter)?S.letter:S.letter.split("\n")).join("\n")};
+$("save").onclick=()=>{S={to:$("to").value.trim()||DEF.to,from:$("from").value.trim()||DEF.from,letter:$("letter").value.trim()||DEF.letter.join("\n")};
+  try{localStorage.setItem("ashti",JSON.stringify(S))}catch(e){}$("panel").classList.remove("on");ans=[];step=-1;render()};
+render();
+</script>
+</body>
+</html>
